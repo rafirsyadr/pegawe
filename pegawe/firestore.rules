@@ -1,0 +1,677 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email in ['rafiirsyadramadhan95@gmail.com', 'admin@pegawe.com'];
+    }
+
+    // --- Validation Blueprint for Employee ---
+    function isValidEmployee(data) {
+      return data.keys().hasAll([
+          'employeeId',
+          'employeeName',
+          'email',
+          'phone',
+          'department',
+          'jobTitle',
+          'employmentType',
+          'workStatus',
+          'annualLeaveQuota',
+          'contractEndDate',
+          'photoUrl',
+          'birthDate',
+          'joiningDate',
+          'Education',
+          'JoiningYear',
+          'City',
+          'PaymentTier',
+          'Age',
+          'Gender',
+          'EverBenched',
+          'ExperienceInCurrentDomain',
+          'LeaveOrNot',
+          'attendanceStatus',
+          'lastCheckInTime',
+          'attendanceNote',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeId',
+          'employeeName',
+          'email',
+          'phone',
+          'department',
+          'jobTitle',
+          'employmentType',
+          'workStatus',
+          'annualLeaveQuota',
+          'contractEndDate',
+          'photoUrl',
+          'birthDate',
+          'joiningDate',
+          'Education',
+          'JoiningYear',
+          'City',
+          'PaymentTier',
+          'Age',
+          'Gender',
+          'EverBenched',
+          'ExperienceInCurrentDomain',
+          'LeaveOrNot',
+          'attendanceStatus',
+          'lastCheckInTime',
+          'attendanceNote',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.employeeId is string &&
+        data.employeeId.size() >= 3 &&
+        data.employeeId.size() <= 32 &&
+        data.employeeId.matches('^[A-Za-z0-9_-]+$') &&
+        data.employeeName is string &&
+        data.employeeName.size() >= 2 &&
+        data.employeeName.size() <= 100 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 120 &&
+        data.phone is string &&
+        data.phone.size() >= 8 &&
+        data.phone.size() <= 30 &&
+        data.department is string &&
+        data.department.size() >= 2 &&
+        data.department.size() <= 60 &&
+        data.jobTitle is string &&
+        data.jobTitle.size() >= 2 &&
+        data.jobTitle.size() <= 80 &&
+        data.employmentType is string &&
+        data.employmentType.size() <= 20 &&
+        data.employmentType in ['Tetap', 'Kontrak', 'Magang'] &&
+        data.workStatus is string &&
+        data.workStatus.size() <= 16 &&
+        data.workStatus in ['Aktif', 'Cuti', 'Nonaktif'] &&
+        data.annualLeaveQuota is int &&
+        data.annualLeaveQuota >= 0 &&
+        data.annualLeaveQuota <= 60 &&
+        data.contractEndDate is string &&
+        data.contractEndDate.size() <= 10 &&
+        (
+          data.contractEndDate == '' ||
+          data.contractEndDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        ) &&
+        data.photoUrl is string &&
+        data.photoUrl.size() <= 16384 &&
+        (
+          data.photoUrl == '' ||
+          data.photoUrl.matches('^https://.*') ||
+          data.photoUrl.matches('^data:image/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$')
+        ) &&
+        data.birthDate is string &&
+        data.birthDate.size() == 10 &&
+        data.birthDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.joiningDate is string &&
+        data.joiningDate.size() == 10 &&
+        data.joiningDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.Education is string &&
+        data.Education.size() <= 20 &&
+        data.Education in ['Bachelors', 'Masters', 'PHD'] &&
+        data.JoiningYear is int &&
+        data.JoiningYear >= 2000 &&
+        data.JoiningYear <= 2030 &&
+        data.City is string &&
+        data.City.size() >= 2 &&
+        data.City.size() <= 50 &&
+        data.PaymentTier is int &&
+        data.PaymentTier in [1, 2, 3] &&
+        data.Age is int &&
+        data.Age >= 18 &&
+        data.Age <= 80 &&
+        data.Gender is string &&
+        data.Gender.size() <= 16 &&
+        data.Gender in ['Male', 'Female'] &&
+        data.EverBenched is string &&
+        data.EverBenched.size() <= 8 &&
+        data.EverBenched in ['Yes', 'No'] &&
+        data.ExperienceInCurrentDomain is int &&
+        data.ExperienceInCurrentDomain >= 0 &&
+        data.ExperienceInCurrentDomain <= 50 &&
+        data.LeaveOrNot is int &&
+        data.LeaveOrNot in [0, 1] &&
+        data.attendanceStatus is string &&
+        data.attendanceStatus.size() <= 20 &&
+        data.attendanceStatus in ['Hadir', 'Terlambat', 'Sakit', 'Izin', 'Cuti', 'Alpa', 'Belum Absen'] &&
+        data.lastCheckInTime is string &&
+        data.lastCheckInTime.size() <= 10 &&
+        data.attendanceNote is string &&
+        data.attendanceNote.size() <= 200 &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Validation Blueprint for AttendanceLog ---
+    function isValidAttendanceLog(data) {
+      return data.keys().hasAll([
+          'employeeDocId',
+          'employeeId',
+          'employeeName',
+          'date',
+          'status',
+          'checkInTime',
+          'note',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeDocId',
+          'employeeId',
+          'employeeName',
+          'date',
+          'status',
+          'checkInTime',
+          'note',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.employeeDocId is string &&
+        data.employeeDocId.size() >= 1 &&
+        data.employeeDocId.size() <= 128 &&
+        data.employeeDocId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.employeeId is string &&
+        data.employeeId.size() >= 3 &&
+        data.employeeId.size() <= 32 &&
+        data.employeeId.matches('^[A-Za-z0-9_-]+$') &&
+        data.employeeName is string &&
+        data.employeeName.size() >= 2 &&
+        data.employeeName.size() <= 100 &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.status is string &&
+        data.status.size() <= 20 &&
+        data.status in ['Hadir', 'Terlambat', 'Sakit', 'Izin', 'Cuti', 'Alpa', 'Belum Absen'] &&
+        data.checkInTime is string &&
+        data.checkInTime.size() <= 10 &&
+        data.note is string &&
+        data.note.size() <= 200 &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Validation Blueprint for LeaveRequest ---
+    function isValidLeaveRequest(data) {
+      return data.keys().hasAll([
+          'employeeDocId',
+          'employeeId',
+          'employeeName',
+          'department',
+          'leaveType',
+          'startDate',
+          'endDate',
+          'durationDays',
+          'reason',
+          'status',
+          'reviewedBy',
+          'reviewedAt',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'employeeDocId',
+          'employeeId',
+          'employeeName',
+          'department',
+          'leaveType',
+          'startDate',
+          'endDate',
+          'durationDays',
+          'reason',
+          'status',
+          'reviewedBy',
+          'reviewedAt',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.employeeDocId is string &&
+        data.employeeDocId.size() >= 1 &&
+        data.employeeDocId.size() <= 128 &&
+        data.employeeDocId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.employeeId is string &&
+        data.employeeId.size() >= 3 &&
+        data.employeeId.size() <= 32 &&
+        data.employeeId.matches('^[A-Za-z0-9_-]+$') &&
+        data.employeeName is string &&
+        data.employeeName.size() >= 2 &&
+        data.employeeName.size() <= 100 &&
+        data.department is string &&
+        data.department.size() >= 2 &&
+        data.department.size() <= 60 &&
+        data.leaveType is string &&
+        data.leaveType.size() <= 30 &&
+        data.leaveType in ['Cuti Tahunan', 'Sakit', 'Cuti Melahirkan', 'Izin', 'Cuti Tanpa Gaji'] &&
+        data.startDate is string &&
+        data.startDate.size() == 10 &&
+        data.startDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.endDate is string &&
+        data.endDate.size() == 10 &&
+        data.endDate.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.durationDays is int &&
+        data.durationDays >= 1 &&
+        data.durationDays <= 366 &&
+        data.reason is string &&
+        data.reason.size() >= 3 &&
+        data.reason.size() <= 250 &&
+        data.status is string &&
+        data.status.size() <= 20 &&
+        data.status in ['Menunggu', 'Disetujui', 'Ditolak'] &&
+        data.reviewedBy is string &&
+        data.reviewedBy.size() <= 100 &&
+        data.reviewedAt is string &&
+        data.reviewedAt.size() <= 40 &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Validation Blueprint for AuditLog ---
+    function isValidAuditLog(data) {
+      return data.keys().hasAll([
+          'actorLabel',
+          'action',
+          'category',
+          'timestamp',
+          'ownerId',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'actorLabel',
+          'action',
+          'category',
+          'timestamp',
+          'ownerId',
+          'createdAt'
+        ]) &&
+        data.actorLabel is string &&
+        data.actorLabel.size() >= 2 &&
+        data.actorLabel.size() <= 80 &&
+        data.action is string &&
+        data.action.size() >= 3 &&
+        data.action.size() <= 240 &&
+        data.category is string &&
+        data.category.size() <= 20 &&
+        data.category in ['attendance', 'employee', 'leave', 'settings'] &&
+        data.timestamp is string &&
+        data.timestamp.size() >= 10 &&
+        data.timestamp.size() <= 40 &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Validation Blueprint for HRSetting ---
+    function isValidHRSetting(data) {
+      return data.keys().hasAll([
+          'workStartTime',
+          'lateThresholdTime',
+          'workingDays',
+          'holidays',
+          'branches',
+          'departments',
+          'ownerId',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'workStartTime',
+          'lateThresholdTime',
+          'workingDays',
+          'holidays',
+          'branches',
+          'departments',
+          'ownerId',
+          'updatedAt'
+        ]) &&
+        data.workStartTime is string &&
+        data.workStartTime.size() == 5 &&
+        data.workStartTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$') &&
+        data.lateThresholdTime is string &&
+        data.lateThresholdTime.size() == 5 &&
+        data.lateThresholdTime.matches('^([01]\\d|2[0-3]):[0-5]\\d$') &&
+        data.workingDays is list &&
+        data.workingDays.size() >= 1 &&
+        data.workingDays.size() <= 7 &&
+        data.workingDays[0] is int &&
+        data.holidays is list &&
+        data.holidays.size() <= 100 &&
+        (
+          data.holidays.size() == 0 ||
+          (
+            data.holidays[0] is map &&
+            data.holidays[0].date is string &&
+            data.holidays[0].date.size() == 10 &&
+            data.holidays[0].name is string &&
+            data.holidays[0].name.size() <= 80
+          )
+        ) &&
+        data.branches is list &&
+        data.branches.size() >= 1 &&
+        data.branches.size() <= 50 &&
+        data.branches[0] is string &&
+        data.branches[0].size() >= 2 &&
+        data.branches[0].size() <= 50 &&
+        data.departments is list &&
+        data.departments.size() >= 1 &&
+        data.departments.size() <= 50 &&
+        data.departments[0] is string &&
+        data.departments[0].size() >= 2 &&
+        data.departments[0].size() <= 60 &&
+        data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Validation Blueprint for UserProfile ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 120 &&
+        data.displayName is string &&
+        data.displayName.size() <= 100 &&
+        data.role is string &&
+        data.role.size() <= 20 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    match /employees/{employeeDocId} {
+      allow get: if isAdmin() &&
+        isValidId(employeeDocId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isAdmin() && existing().ownerId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(employeeDocId) &&
+        isValidEmployee(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(employeeDocId) &&
+        resource != null &&
+        isValidEmployee(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            // Action: Quick Attendance / Status & Note Update
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'LeaveOrNot',
+              'attendanceStatus',
+              'workStatus',
+              'lastCheckInTime',
+              'attendanceNote',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            // Action: Full Employee Profile Update
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'employeeId',
+              'employeeName',
+              'email',
+              'phone',
+              'department',
+              'jobTitle',
+              'employmentType',
+              'workStatus',
+              'annualLeaveQuota',
+              'contractEndDate',
+              'photoUrl',
+              'birthDate',
+              'joiningDate',
+              'Education',
+              'JoiningYear',
+              'City',
+              'PaymentTier',
+              'Age',
+              'Gender',
+              'EverBenched',
+              'ExperienceInCurrentDomain',
+              'LeaveOrNot',
+              'attendanceStatus',
+              'lastCheckInTime',
+              'attendanceNote',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin() &&
+        isValidId(employeeDocId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /attendanceLogs/{logId} {
+      allow get: if isAdmin() &&
+        isValidId(logId) &&
+        (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if isAdmin() && existing().ownerId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAttendanceLog(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(logId) &&
+        resource != null &&
+        isValidAttendanceLog(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'checkInTime',
+          'note',
+          'employeeName',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() &&
+        isValidId(logId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /leaveRequests/{requestId} {
+      allow get: if isAdmin() &&
+        isValidId(requestId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isAdmin() && existing().ownerId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(requestId) &&
+        isValidLeaveRequest(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(requestId) &&
+        resource != null &&
+        isValidLeaveRequest(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'leaveType',
+          'startDate',
+          'endDate',
+          'durationDays',
+          'reason',
+          'status',
+          'reviewedBy',
+          'reviewedAt',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() &&
+        isValidId(requestId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isAdmin() &&
+        isValidId(logId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+
+      allow list: if isAdmin() && existing().ownerId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAdmin() &&
+        isValidId(logId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /hrSettings/{ownerId} {
+      allow get: if isAdmin() &&
+        isValidId(ownerId) &&
+        ownerId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(ownerId) &&
+        isValidHRSetting(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        ownerId == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(ownerId) &&
+        resource != null &&
+        isValidHRSetting(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'workStartTime',
+          'lateThresholdTime',
+          'workingDays',
+          'holidays',
+          'branches',
+          'departments',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() &&
+        isValidId(ownerId) &&
+        resource != null &&
+        existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isAdmin() &&
+        isValidId(userId) &&
+        userId == request.auth.uid;
+
+      allow create: if isAdmin() &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(userId) &&
+        resource != null &&
+        isValidUserProfile(incoming()) &&
+        userId == request.auth.uid &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']);
+
+      allow delete: if isAdmin() &&
+        isValidId(userId) &&
+        resource != null &&
+        userId == request.auth.uid;
+    }
+  }
+}

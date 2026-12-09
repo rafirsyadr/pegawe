@@ -1,0 +1,532 @@
+{
+  "entities": {
+    "Employee": {
+      "title": "Employee",
+      "description": "Data profil karyawan lengkap, status kerja, kuota cuti tahunan, kontrak, dan status kehadiran harian di Pegawe (khusus Admin HR).",
+      "type": "object",
+      "properties": {
+        "employeeId": {
+          "type": "string",
+          "description": "Kode unik karyawan (contoh: EMP-001)",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "description": "Nama lengkap karyawan",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "description": "Alamat email kerja karyawan",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Nomor HP aktif karyawan (+62)",
+          "minLength": 8,
+          "maxLength": 30
+        },
+        "department": {
+          "type": "string",
+          "description": "Departemen kerja karyawan",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Jabatan karyawan",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "employmentType": {
+          "type": "string",
+          "description": "Status kontrak kepegawaian",
+          "enum": ["Tetap", "Kontrak", "Magang"],
+          "maxLength": 20
+        },
+        "workStatus": {
+          "type": "string",
+          "description": "Status kerja kepegawaian saat ini",
+          "enum": ["Aktif", "Cuti", "Nonaktif"],
+          "maxLength": 16
+        },
+        "annualLeaveQuota": {
+          "type": "integer",
+          "description": "Kuota cuti tahunan per tahun (hari kerja, default 12)"
+        },
+        "contractEndDate": {
+          "type": "string",
+          "description": "Tanggal berakhir kontrak (YYYY-MM-DD) atau string kosong",
+          "maxLength": 10
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Data URL gambar profil terkompresi atau string kosong",
+          "maxLength": 16384
+        },
+        "birthDate": {
+          "type": "string",
+          "description": "Tanggal lahir karyawan (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "joiningDate": {
+          "type": "string",
+          "description": "Tanggal bergabung karyawan (YYYY-MM-DD)",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "Education": {
+          "type": "string",
+          "description": "Tingkat pendidikan terakhir",
+          "enum": ["Bachelors", "Masters", "PHD"],
+          "maxLength": 20
+        },
+        "JoiningYear": {
+          "type": "integer",
+          "description": "Tahun bergabung perusahaan (2000-2030)"
+        },
+        "City": {
+          "type": "string",
+          "description": "Cabang kantor kota",
+          "minLength": 2,
+          "maxLength": 50
+        },
+        "PaymentTier": {
+          "type": "integer",
+          "description": "Golongan gaji (1, 2, atau 3)",
+          "enum": [1, 2, 3]
+        },
+        "Age": {
+          "type": "integer",
+          "description": "Usia karyawan yang dihitung otomatis dari tanggal lahir"
+        },
+        "Gender": {
+          "type": "string",
+          "description": "Jenis kelamin karyawan",
+          "enum": ["Male", "Female"],
+          "maxLength": 16
+        },
+        "EverBenched": {
+          "type": "string",
+          "description": "Penanda kompatibilitas dataset (Yes/No)",
+          "enum": ["Yes", "No"],
+          "maxLength": 8
+        },
+        "ExperienceInCurrentDomain": {
+          "type": "integer",
+          "description": "Pengalaman kerja sebelumnya dalam tahun"
+        },
+        "LeaveOrNot": {
+          "type": "integer",
+          "description": "Penanda ketidakhaadiran harian (0 = Hadir/Terlambat/Belum Absen, 1 = Sakit/Izin/Cuti/Alpa)",
+          "enum": [0, 1]
+        },
+        "attendanceStatus": {
+          "type": "string",
+          "description": "Status absensi harian lengkap",
+          "enum": ["Hadir", "Terlambat", "Sakit", "Izin", "Cuti", "Alpa", "Belum Absen"],
+          "maxLength": 20
+        },
+        "lastCheckInTime": {
+          "type": "string",
+          "description": "Jam masuk terakhir (HH:MM)",
+          "maxLength": 10
+        },
+        "attendanceNote": {
+          "type": "string",
+          "description": "Catatan khusus status non-hadir",
+          "maxLength": 200
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID Admin HR Firebase yang memiliki dokumen ini",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembuatan dokumen dari server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Waktu pembaruan terakhir dari server timestamp"
+        }
+      },
+      "required": [
+        "employeeId",
+        "employeeName",
+        "email",
+        "phone",
+        "department",
+        "jobTitle",
+        "employmentType",
+        "workStatus",
+        "annualLeaveQuota",
+        "contractEndDate",
+        "photoUrl",
+        "birthDate",
+        "joiningDate",
+        "Education",
+        "JoiningYear",
+        "City",
+        "PaymentTier",
+        "Age",
+        "Gender",
+        "EverBenched",
+        "ExperienceInCurrentDomain",
+        "LeaveOrNot",
+        "attendanceStatus",
+        "lastCheckInTime",
+        "attendanceNote",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AttendanceLog": {
+      "title": "AttendanceLog",
+      "description": "Catatan riwayat kehadiran karyawan per tanggal beserta jam masuk dan alasan.",
+      "type": "object",
+      "properties": {
+        "employeeDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Hadir", "Terlambat", "Sakit", "Izin", "Cuti", "Alpa", "Belum Absen"],
+          "maxLength": 20
+        },
+        "checkInTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "employeeDocId",
+        "employeeId",
+        "employeeName",
+        "date",
+        "status",
+        "checkInTime",
+        "note",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Pencatatan cuti atau izin karyawan oleh Admin HR beserta durasi dan status persetujuan.",
+      "type": "object",
+      "properties": {
+        "employeeDocId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "employeeId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "employeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "department": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "leaveType": {
+          "type": "string",
+          "enum": ["Cuti Tahunan", "Sakit", "Cuti Melahirkan", "Izin", "Cuti Tanpa Gaji"],
+          "maxLength": 30
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "durationDays": {
+          "type": "integer",
+          "description": "Durasi cuti/izin dalam hari kerja (1..366)"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 250
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Menunggu", "Disetujui", "Ditolak"],
+          "maxLength": 20
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "reviewedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "employeeDocId",
+        "employeeId",
+        "employeeName",
+        "department",
+        "leaveType",
+        "startDate",
+        "endDate",
+        "durationDays",
+        "reason",
+        "status",
+        "reviewedBy",
+        "reviewedAt",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Rekam jejak aktivitas Admin HR (absensi, karyawan, cuti, pengaturan).",
+      "type": "object",
+      "properties": {
+        "actorLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "action": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "enum": ["attendance", "employee", "leave", "settings"],
+          "maxLength": 20
+        },
+        "timestamp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorLabel", "action", "category", "timestamp", "ownerId", "createdAt"]
+    },
+    "HRSetting": {
+      "title": "HRSetting",
+      "description": "Pengaturan jam masuk standar, batas terlambat, hari kerja, hari libur nasional, daftar cabang, dan daftar departemen.",
+      "type": "object",
+      "properties": {
+        "workStartTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "lateThresholdTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        },
+        "workingDays": {
+          "type": "array",
+          "description": "Daftar indeks hari kerja (0=Minggu .. 6=Sabtu), ukuran 1..7"
+        },
+        "holidays": {
+          "type": "array",
+          "description": "Daftar tanggal merah {date: YYYY-MM-DD, name: string}, maksimal 100 item"
+        },
+        "branches": {
+          "type": "array",
+          "description": "Daftar nama cabang kantor, ukuran 1..50"
+        },
+        "departments": {
+          "type": "array",
+          "description": "Daftar nama departemen perusahaan, ukuran 1..50"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workStartTime",
+        "lateThresholdTime",
+        "workingDays",
+        "holidays",
+        "branches",
+        "departments",
+        "ownerId",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil Admin HR Pegawe yang terautentikasi.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/employees/{employeeDocId}": {
+      "schema": {
+        "$ref": "#/entities/Employee"
+      },
+      "description": "Koleksi utama karyawan dan status kerja/absensi Pegawe."
+    },
+    "/attendanceLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AttendanceLog"
+      },
+      "description": "Koleksi riwayat kehadiran harian per tanggal dan karyawan."
+    },
+    "/leaveRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/LeaveRequest"
+      },
+      "description": "Koleksi pencatatan cuti dan izin karyawan."
+    },
+    "/auditLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AuditLog"
+      },
+      "description": "Koleksi log aktivitas perubahan data dan kehadiran."
+    },
+    "/hrSettings/{ownerId}": {
+      "schema": {
+        "$ref": "#/entities/HRSetting"
+      },
+      "description": "Pengaturan jam kerja, hari kerja, libur nasional, cabang, dan departemen."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Koleksi profil Admin HR Pegawe."
+    }
+  }
+}
